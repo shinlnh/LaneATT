@@ -1,0 +1,25 @@
+# Modernized dependency set for LaneATT on Windows + Python 3.10 + RTX 5060 (Blackwell, sm_120)
+# torch/torchvision are installed separately from the cu128 index:
+#   pip install torch torchvision --index-url https://download.pytorch.org/whl/cu128
+#
+# numpy is pinned < 1.24 because imgaug 0.4.0 uses removed aliases (np.bool, etc.).
+# Shapely is pinned < 2.0 because imgaug 0.4.0 is incompatible with the Shapely 2.0 API.
+
+numpy==1.23.5
+scipy==1.10.1
+opencv-python==4.8.1.78
+Shapely==1.8.5.post1
+scikit-image==0.19.3
+scikit-learn==1.1.3
+matplotlib==3.6.3
+imageio==2.31.6
+imgaug==0.4.0
+p_tqdm==1.4.2
+tqdm==4.66.1
+ujson==5.9.0
+PyYAML==6.0.1
+lxml==4.9.4
+xmljson==0.2.1
+thop==0.1.1.post2209072238
+tensorboard==2.14.0
+gdown==4.7.3

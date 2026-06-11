@@ -1,0 +1,86 @@
+# LaneATT on the CARLA Town04 dataset (shin0412/LaneData), TuSimple-format labels.
+# Images are 1280x720 like TuSimple, so we reuse the TuSimple loader, metric and
+# anchor-frequency file. Regenerate anchors with utils/gen_anchor_mask.py later
+# for a dataset-specific mask if you want the last bit of accuracy.
+val_every: 10
+model_checkpoint_interval: 1
+seed: 0
+model:
+  name: LaneATT
+  parameters:
+    backbone: resnet34
+    S: &S 72
+    topk_anchors: 1000
+    anchors_freq_path: 'data/tusimple_anchors_freq.pt'
+    img_h: &img_h 360
+    img_w: &img_w 640
+batch_size: 8
+epochs: 100
+loss_parameters: {}
+train_parameters:
+  conf_threshold:
+  nms_thres: 15.
+  nms_topk: 3000
+test_parameters:
+  conf_threshold: 0.2
+  nms_thres: 45.
+  nms_topk: &max_lanes 5
+optimizer:
+  name: Adam
+  parameters:
+    lr: 0.0003
+lr_scheduler:
+  name: CosineAnnealingLR
+  parameters:
+    T_max: 45400
+
+# Dataset settings
+datasets:
+  train:
+    type: LaneDataset
+    parameters:
+      S: *S
+      dataset: tusimple
+      split: train            # reads label_data_0313.json (+ empty 0601)
+      img_size: [*img_h, *img_w]
+      max_lanes: *max_lanes
+      normalize: false
+      aug_chance: 1.0
+      augmentations:
+        - name: Affine
+          parameters:
+            translate_px:
+              x: !!python/tuple [-25, 25]
+              y: !!python/tuple [-10, 10]
+            rotate: !!python/tuple [-6, 6]
+            scale: !!python/tuple [0.85, 1.15]
+        - name: HorizontalFlip
+          parameters:
+            p: 0.5
+      root: "datasets/carla_town04"
+
+  test:
+    type: LaneDataset
+    parameters:
+      S: *S
+      dataset: tusimple
+      split: test             # reads test_label.json
+      img_size: [*img_h, *img_w]
+      max_lanes: *max_lanes
+      normalize: false
+      aug_chance: 0
+      augmentations:
+      root: "datasets/carla_town04"
+
+  val:
+    type: LaneDataset
+    parameters:
+      S: *S
+      dataset: tusimple
+      split: val              # reads label_data_0531.json
+      img_size: [*img_h, *img_w]
+      max_lanes: *max_lanes
+      normalize: false
+      aug_chance: 0
+      augmentations:
+      root: "datasets/carla_town04"
